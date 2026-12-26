@@ -1,0 +1,28 @@
+name: Refresh the README pictures
+
+on:
+  schedule:
+    - cron: '23 17 * * *' # 00:23 in Ho Chi Minh City
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node --test scripts/draw.test.mjs
+      - run: node scripts/draw.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit when something changed
+        run: |
+          git add assets
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh the README pictures'
+          git push
