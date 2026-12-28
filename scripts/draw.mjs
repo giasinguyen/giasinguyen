@@ -82,6 +82,37 @@ const days = (count) => `${comma(count)} ${count === 1 ? 'day' : 'days'}`
 
 // ---------- pictures ----------
 
+// Types a word, holds it, deletes it and starts again. The caret steps from letter to letter
+// and only blinks while nothing is being typed. With motion turned off, the whole word shows.
+function typed(string, x, y, size, color) {
+  const cycle = 9
+  const at = (seconds) => `${((seconds / cycle) * 100).toFixed(2)}%`
+  const chars = [...string]
+  const ends = chars.map((_, i) => measure(chars.slice(0, i + 1).join(''), size, 'text'))
+  const shown = chars.map((_, i) => 0.9 + i * 0.13)
+  const hidden = chars.map((_, i) => 7.6 + (chars.length - 1 - i) * 0.06)
+  const full = ends.at(-1)
+
+  const letters = chars.map((char, i) =>
+    `<g class="t" style="animation-name:t${i}">${text(char, x + ends[i] - measure(char, size, 'text'), y, size, color)}</g>`)
+  const caret = (seconds, end, opacity = 1) => `${at(seconds)}{transform:translateX(${n(end - full)}px);opacity:${opacity}}`
+  const frames = [
+    caret(0, 0), caret(0.45, 0, 0), caret(0.7, 0),
+    ...ends.map((end, i) => caret(shown[i], end)),
+    ...[2.8, 3.9, 5, 6.1].flatMap((s) => [caret(s, full, 0), caret(s + 0.55, full)]),
+    ...ends.map((_, i) => caret(hidden[i], ends[i - 1] ?? 0)).reverse(),
+    caret(8.75, 0, 0),
+  ]
+  const css = `
+.t{animation:${cycle}s steps(1) infinite}
+.k{animation:caret ${cycle}s steps(1) infinite}
+@keyframes caret{${frames.join('')}}
+${chars.map((_, i) => `@keyframes t${i}{0%{opacity:0}${at(shown[i])}{opacity:1}${at(hidden[i])}{opacity:0}}`).join('\n')}`
+  const body = letters.join('') +
+    `<rect class="k" x="${n(x + full + 5)}" y="${y - 19}" width="11" height="24" rx="2" fill="${color}"/>`
+  return { css, body }
+}
+
 function banner(t) {
   const pitch = 6.3
   const left = 470
@@ -94,20 +125,17 @@ function banner(t) {
     })
     return `<g class="c" style="animation-delay:${c * 22}ms,${2600 + c * 34}ms">${paths.join('')}</g>`
   })
-  const handle = measure(LOGIN, 24, 'text')
+  const handle = typed(LOGIN, 2, 244, 24, t.accent)
   return svg(846, 322, `
 .c{animation:in .5s ease-out backwards,wave 6s ease-in-out infinite}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
 @keyframes wave{0%,14%,100%{transform:none}7%{transform:translateY(-7px)}}
 .r{animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}}
-.k{animation:blink 1.1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}`,
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}${handle.css}`,
   `<g stroke-linecap="round" fill="none">${columns.join('')}</g>` +
   `<g class="r">${text('Nguyễn Trần', 0, 118, 76, t.ink, { weight: 'bold' })}</g>` +
   `<g class="r" style="animation-delay:.12s">${text('Gia Sĩ', 0, 200, 76, t.ink, { weight: 'bold' })}</g>` +
-  `<g class="r" style="animation-delay:.24s">${text(LOGIN, 2, 244, 24, t.accent)}` +
-  `<rect class="k" x="${n(handle + 7)}" y="225" width="11" height="24" rx="2" fill="${t.accent}"/></g>` +
+  `<g class="r" style="animation-delay:.24s">${handle.body}</g>` +
   `<g class="r" style="animation-delay:.36s">${text('Software Developer, Java and Spring Boot', 2, 284, 20, t.muted)}</g>`)
 }
 
