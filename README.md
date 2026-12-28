@@ -90,5 +90,3 @@ Also here: [CodeHub](https://github.com/giasinguyen/codehub-platform) for sharin
   <a href="https://github.com/giasinguyen"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/numbers-dark.svg"><img src="assets/stats/numbers-light.svg" width="420" alt="Totals: contributions, merged pull requests, stars and public repositories"></picture></a>
   <a href="https://github.com/giasinguyen?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/languages-dark.svg"><img src="assets/stats/languages-light.svg" width="420" alt="Languages in public repositories, by amount of code"></picture></a>
 </p>
-
-<sub>Drawn every day from the GitHub API by <a href="scripts/draw.mjs">scripts/draw.mjs</a>. Contributions include private work, which GitHub counts without showing. Languages leave out notebooks.</sub>
